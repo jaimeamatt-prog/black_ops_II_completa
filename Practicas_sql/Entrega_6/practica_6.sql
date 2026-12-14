@@ -1,5 +1,9 @@
 -- NIVEL 1: BASICO
 
+ATTACH DATABASE 'data/world.db' AS world;
+ATTACH DATABASE 'data/moviebig.db' AS moviebig;
+ATTACH DATABASE 'data/crash.db' AS crash;
+
 --- EJERCICIO 1
 SELECT distinct
     name,
@@ -246,4 +250,8 @@ GROUP BY original_language
 HAVING AVG(vote_average) > 6
    AND COUNT(*) >= 20
 ORDER BY media DESC;
+
+DETACH DATABASE crash;
+DETACH DATABASE moviebig;
+DETACH DATABASE world;
 
