@@ -11,5 +11,10 @@ Cada entrega tiene su propia carpeta dentro de `Practicas_sql/` y un archivo
 
 Los ejercicios usan las bases SQLite `world.db`, `moviebig.db` y `crash.db`.
 Colócalas en `data/` localmente; los archivos de base de datos no se versionan.
-Ejecuta las consultas desde la raíz del repositorio para que las rutas relativas
-de `ATTACH DATABASE` funcionen.
+
+Selecciona la base correspondiente en SQLite y ejecuta las consultas de forma
+individual:
+
+- `world.db`: ejercicios 1, 2, 6, 9, 10, 13, 14, 15 y 16.
+- `moviebig.db`: ejercicios 3, 4, 7, 11, 19 y 20.
+- `crash.db`: ejercicios 5, 8, 12, 17 y 18.

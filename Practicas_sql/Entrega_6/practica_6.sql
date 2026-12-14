@@ -1,14 +1,10 @@
 -- NIVEL 1: BASICO
 
-ATTACH DATABASE 'data/world.db' AS world;
-ATTACH DATABASE 'data/moviebig.db' AS moviebig;
-ATTACH DATABASE 'data/crash.db' AS crash;
-
 --- EJERCICIO 1
 SELECT distinct
     name,
     population
-FROM world.country
+FROM country
 WHERE continent = 'Europe'
 ORDER BY population DESC;
 
@@ -16,7 +12,7 @@ ORDER BY population DESC;
 
 SELECT DISTINCT 
     region
-FROM world.country
+FROM country
 WHERE continent = 'Africa'
 ORDER BY region ASC;
 
@@ -25,7 +21,7 @@ SELECT
     title,
     runtime,
     vote_average
-FROM moviebig.movies
+FROM movies
 WHERE runtime BETWEEN 90 AND 100
   AND vote_average > 8
 ORDER BY runtime DESC, title ASC;
@@ -36,7 +32,7 @@ SELECT
     title,
     original_language,
     budget
-FROM moviebig.movies
+FROM movies
 WHERE original_language NOT IN ('en', 'es', 'fr') 
 AND budget > 50000000
 ORDER BY budget DESC;
@@ -46,7 +42,7 @@ SELECT
     operator,
     fatalities,
     location
-FROM crash.crash
+FROM crash
 WHERE operator LIKE 'Air%'
   AND fatalities >= 100
 ORDER BY fatalities DESC;
@@ -55,7 +51,7 @@ ORDER BY fatalities DESC;
 SELECT
     name,
     continent
-FROM world.country
+FROM country
 WHERE continent = 'Oceania'
   AND indepyear IS NULL
 ORDER BY name ASC;
@@ -64,7 +60,7 @@ ORDER BY name ASC;
 SELECT
     CONCAT(UPPER(title), ' (', SUBSTR(release_date, 1, 4), ')') AS ficha,
     vote_average
-FROM moviebig.movies
+FROM movies
 WHERE title LIKE 'The Lord of the Rings%'
    OR title LIKE 'The Hobbit%'
 ORDER BY release_date ASC;
@@ -76,7 +72,7 @@ SELECT
     SUBSTR(datecrash, 7, 4) AS anio,
     COUNT(*) AS accidentes,
     SUM(fatalities) AS muertos
-FROM crash.crash
+FROM crash
 GROUP BY anio
 HAVING COUNT(*) >= 80
 ORDER BY accidentes DESC;
@@ -86,7 +82,7 @@ SELECT
     countrycode,
     COUNT(*) AS ciudades,
     SUM(population) AS poblacion_total
-FROM world.city
+FROM city
 GROUP BY countrycode
 HAVING COUNT(*) > 100
 ORDER BY ciudades DESC;
@@ -96,8 +92,8 @@ SELECT
     city.name AS ciudad,
     country.name AS pais,
     city.population
-FROM world.city AS city
-INNER JOIN world.country AS country
+FROM city AS city
+INNER JOIN country AS country
     ON city.countrycode = country.code
 WHERE city.population > 8000000
 ORDER BY city.population DESC;
@@ -110,7 +106,7 @@ WITH clasificacion AS (
             WHEN runtime <= 120 THEN 'Normal'
             ELSE 'Larga'
         END AS tipo
-    FROM moviebig.movies
+    FROM movies
     WHERE runtime IS NOT NULL
 )
 SELECT
@@ -125,13 +121,13 @@ SELECT
     COUNT(*) AS accidentes,
     COUNT(flight_number) AS con_vuelo,
     COUNT(*) - COUNT(flight_number) AS sin_vuelo
-FROM crash.crash;
+FROM crash;
 
 --EJERCICIO 13
 SELECT
     language,
     COUNT(*) AS paises
-FROM world.countrylanguage
+FROM countrylanguage
 WHERE isofficial = 'T'
 GROUP BY language
 HAVING COUNT(*) >= 5
@@ -143,10 +139,10 @@ ORDER BY paises DESC, language ASC;
 SELECT
     name,
     population
-FROM world.country
+FROM country
 WHERE population > (
     SELECT AVG(population)
-    FROM world.country
+    FROM country
 )
 ORDER BY population DESC;
 
@@ -155,7 +151,7 @@ WITH media_continente AS (
     SELECT
         continent,
         ROUND(AVG(lifeexpectancy), 1) AS esperanza_media
-    FROM world.country
+    FROM country
     WHERE continent = 'Africa'
     GROUP BY continent
 )
@@ -164,7 +160,7 @@ SELECT
     country.continent,
     country.lifeexpectancy,
     media_continente.esperanza_media
-FROM world.country AS country
+FROM country AS country
 INNER JOIN media_continente
     ON country.continent = media_continente.continent
 WHERE country.lifeexpectancy > media_continente.esperanza_media
@@ -175,21 +171,21 @@ WITH ciudades_por_pais AS (
     SELECT
         countrycode,
         COUNT(*) AS ciudades
-    FROM world.city
+    FROM city
     GROUP BY countrycode
 ),
 idiomas_por_pais AS (
     SELECT
         countrycode,
         COUNT(*) AS idiomas
-    FROM world.countrylanguage
+    FROM countrylanguage
     GROUP BY countrycode
 )
 SELECT
     country.name,
     ciudades_por_pais.ciudades,
     idiomas_por_pais.idiomas
-FROM world.country AS country
+FROM country AS country
 INNER JOIN ciudades_por_pais
     ON country.code = ciudades_por_pais.countrycode
 INNER JOIN idiomas_por_pais
@@ -205,7 +201,7 @@ WITH clasificacion AS (
             WHEN fatalities = aboard THEN 'Sin supervivientes'
             ELSE 'Con supervivientes'
         END AS categoria
-    FROM crash.crash
+    FROM crash
 )
 SELECT
     categoria,
@@ -219,7 +215,7 @@ SELECT
     operator,
     COUNT(*) AS accidentes,
     ROUND(AVG(fatalities), 1) AS media_muertos
-FROM crash.crash
+FROM crash
 WHERE operator IS NOT NULL
 GROUP BY operator
 HAVING COUNT(*) >= 30
@@ -230,12 +226,12 @@ SELECT
     original_language,
     COUNT(*) AS peliculas,
     ROUND(AVG(vote_average), 2) AS nota
-FROM moviebig.movies
+FROM movies
 GROUP BY original_language
 HAVING COUNT(*) >= 20
    AND AVG(vote_average) > (
        SELECT AVG(vote_average)
-       FROM moviebig.movies
+       FROM movies
    )
 ORDER BY nota DESC;
 
@@ -243,7 +239,7 @@ ORDER BY nota DESC;
 SELECT
     original_language,
     AVG(vote_average) AS media
-FROM moviebig.movies
+FROM movies
 WHERE runtime IS NOT NULL
   AND runtime > 0
 GROUP BY original_language
@@ -251,7 +247,4 @@ HAVING AVG(vote_average) > 6
    AND COUNT(*) >= 20
 ORDER BY media DESC;
 
-DETACH DATABASE crash;
-DETACH DATABASE moviebig;
-DETACH DATABASE world;
 
